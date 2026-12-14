@@ -1,216 +1,67 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/common/lib/utils";
-import { Button } from "@/common/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from "@/common/components/ui/sheet";
-import {
-  Menu,
-  Home,
-  Calendar,
-  Image as ImageIcon,
-  Info,
-  Headphones,
-  ShoppingBag,
-  ExternalLink,
-} from "lucide-react";
+import { Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/common/components/ui/sheet";
 
-const routes = [
-  { name: "Home", href: "/", icon: <Home className="h-5 w-5 mr-2" /> },
-  {
-    name: "Shows",
-    href: "/shows",
-    icon: <Calendar className="h-5 w-5 mr-2" />,
-  },
-  {
-    name: "Music",
-    href: "/music",
-    icon: <Headphones className="h-5 w-5 mr-2" />,
-  },
-  {
-    name: "Gallery",
-    href: "/gallery",
-    icon: <ImageIcon className="h-5 w-5 mr-2" />,
-  },
-  {
-    name: "Merch",
-    href: "/merch",
-    icon: <ShoppingBag className="h-5 w-5 mr-2" />,
-  },
-  { name: "About", href: "/about", icon: <Info className="h-5 w-5 mr-2" /> },
+const navigation = [
+  { href: "/shows", label: "Shows" },
+  { href: "/music", label: "Music" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/merch", label: "Merch" },
+  { href: "/about", label: "About" },
 ];
 
 export default function Header() {
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  function menuLinks(mobile: boolean) {
+    return navigation.map(({ href, label }) => (
+      <Link
+        key={href}
+        href={href}
+        aria-current={pathname === href ? "page" : undefined}
+        className="poster-nav-link"
+        onClick={mobile ? () => setMenuOpen(false) : undefined}
+      >
+        {label}
+      </Link>
+    ));
+  }
 
   return (
-    <header
-      className={cn(
-        "fixed top-0 z-50 w-full transition-all duration-500",
-        isScrolled
-          ? "bg-black/95 backdrop-blur-lg border-b border-primary/20 shadow-lg shadow-primary/5 py-1"
-          : "bg-gradient-to-b from-black/90 via-black/70 to-transparent py-3"
-      )}
-    >
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-3 group transition-all duration-300"
-          >
-            <div className="relative w-12 h-12 overflow-hidden rounded-lg transform group-hover:scale-105 transition-transform duration-300">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg"></div>
-              <Image
-                src="/logo.png"
-                alt="The Parkways Logo"
-                fill
-                className="object-contain p-1"
-                priority
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-xl tracking-wider text-white group-hover:text-primary transition-colors duration-300">
-                THE PARKWAYS
-              </span>
-              <span className="text-xs text-gray-400 tracking-widest hidden sm:block">
-                SOUTH JERSEY ROCK & ROLL
-              </span>
-            </div>
+    <header className="poster-header fixed inset-x-0 top-0 z-50">
+      <div className="poster-shell flex min-h-[72px] items-center justify-between gap-3">
+        <Link href="/" className="inline-flex shrink-0 items-center" aria-current={pathname === "/" ? "page" : undefined}>
+          <Image src="/logo.png" alt="The Parkways" width={3044} height={1448} sizes="(max-width: 767px) 124px, 144px" className="h-auto w-[124px] md:w-[144px]" />
+        </Link>
+        <nav aria-label="Primary navigation" className="hidden items-center gap-4 md:flex lg:gap-6">
+          {menuLinks(false)}
+          <Link href="/bookings" className="poster-button" aria-current={pathname === "/bookings" ? "page" : undefined}>
+            Booking
           </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center">
-            <nav className="flex items-center space-x-1 mr-4">
-              {routes.map((route) => (
-                <Link
-                  key={route.name}
-                  href={route.href}
-                  className={cn(
-                    "px-4 py-2 rounded-md text-base font-medium transition-all duration-300 relative group",
-                    pathname === route.href
-                      ? "text-primary bg-primary/10 font-semibold"
-                      : "text-gray-300 hover:text-white hover:bg-white/5"
-                  )}
-                >
-                  <span>{route.name}</span>
-                  {pathname === route.href && (
-                    <span className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-1/2 h-0.5 bg-primary rounded-full"></span>
-                  )}
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-secondary rounded-full transition-all duration-300 opacity-0 group-hover:w-full group-hover:opacity-100"></span>
-                </Link>
-              ))}
-            </nav>
-
-            {/* Book Now Button */}
-            <Button
-              asChild
-              className="bg-primary hover:bg-primary/90 text-black font-bold py-2 px-6 rounded-md transition-all duration-300 shadow-md shadow-primary/20"
-            >
-              <Link href="/bookings">
-                Book Now
-                <ExternalLink className="h-4 w-4 -mt-1" />
+        </nav>
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger asChild>
+            <button type="button" aria-label="Open menu" className="grid size-11 place-items-center md:hidden">
+              <Menu size={21} aria-hidden="true" />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="right" className="poster-drawer w-[min(19rem,90vw)] gap-5 p-6" aria-describedby={undefined}>
+            <SheetTitle className="poster-wordmark">The Parkways</SheetTitle>
+            <nav aria-label="Mobile navigation" className="grid gap-2">
+              <Link href="/" className="poster-nav-link" onClick={() => setMenuOpen(false)} aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
+              {menuLinks(true)}
+              <Link href="/bookings" className="poster-button mt-2 w-fit" onClick={() => setMenuOpen(false)} aria-current={pathname === "/bookings" ? "page" : undefined}>
+                Booking
               </Link>
-            </Button>
-          </div>
-
-          {/* Mobile Navigation Button */}
-          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden text-gray-300 hover:text-white relative overflow-hidden group"
-                aria-label="Open menu"
-              >
-                <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity rounded-full"></div>
-                <Menu className="h-6 w-6 transition-transform group-hover:scale-110" />
-              </Button>
-            </SheetTrigger>
-
-            {/* Mobile Navigation Menu */}
-            <SheetContent
-              side="right"
-              className="bg-zinc-950/95 backdrop-blur-xl border-l border-primary/20 p-0 w-[300px] max-w-full"
-            >
-              <div className="flex flex-col h-full">
-                <div className="p-6 border-b border-white/10">
-                  <div className="flex items-center gap-3">
-                    <div className="relative w-10 h-10 overflow-hidden rounded-lg">
-                      <Image
-                        src="/logo.png"
-                        alt="The Parkways Logo"
-                        fill
-                        className="object-contain p-1"
-                      />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="font-bold text-lg text-white">THE PARKWAYS</span>
-                      <span className="text-[10px] text-gray-400 tracking-widest">
-                        SOUTH JERSEY ROCK & ROLL
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <nav className="flex-1 px-3 pt-1 pb-6 space-y-1.5 overflow-y-auto">
-                  {routes.map((route) => (
-                    <Link
-                      key={route.name}
-                      href={route.href}
-                      onClick={() => setIsSheetOpen(false)}
-                      className={cn(
-                        "flex items-center px-4 py-3 rounded-md text-lg font-medium transition-all duration-200",
-                        pathname === route.href
-                          ? "text-primary bg-primary/10 shadow-sm shadow-primary/10"
-                          : "text-gray-300 hover:text-white hover:bg-white/5"
-                      )}
-                    >
-                      <div className={cn(
-                        "mr-3 p-2 rounded-md transition-colors",
-                        pathname === route.href
-                          ? "bg-primary/20 text-primary"
-                          : "text-gray-400"
-                      )}>
-                        {route.icon}
-                      </div>
-                      {route.name}
-                    </Link>
-                  ))}
-
-                  {/* Mobile Book Now Button */}
-                  <Link
-                    href="/bookings"
-                    onClick={() => setIsSheetOpen(false)}
-                    className="flex items-center mx-3 mt-4 px-4 py-3 bg-primary text-black rounded-md font-medium transition-all duration-200"
-                  >
-                    <ExternalLink className="h-5 w-5 mr-2 -mt-1" />
-                    Book Now
-                  </Link>
-                </nav>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
+            </nav>
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   );
