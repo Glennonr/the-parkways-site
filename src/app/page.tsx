@@ -1,705 +1,164 @@
-"use client";
-import Head from 'next/head';
-import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState, useRef } from "react";
-import { Button } from "@/common/components/ui/button";
-import {
-  Instagram,
-  Music,
-  Youtube,
-  Facebook,
-  Ticket,
-  ChevronDown,
-  MapPin,
-  Play,
-  Clock,
-  ChevronRight,
-  Mail,
-  Pause,
-  ShoppingBag
-} from "lucide-react";
-import { FaTiktok, FaSpotify, FaApple } from "react-icons/fa";
-import { Badge } from "@/common/components/ui/badge";
-import { Card, CardContent } from "@/common/components/ui/card";
-import { shows } from "@/common/data/shows";
-import { epTracks } from "@/common/data/epTracks";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { connection } from "next/server";
+import TrackList from "@/common/components/track-list";
+import { listenLinks, merch } from "@/common/data/band";
+import { release } from "@/common/data/epTracks";
+import { getUpcomingShows } from "@/common/data/shows";
+import PosterRibbon from "./poster-ribbon";
 
-export default function Home() {
-  const [message, setMessage] = useState("");
-  const [activeButton, setActiveButton] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState<number | null>(null);
-  const audioRefs = useRef<{ [key: number]: HTMLAudioElement | null }>({});
+const photos = [
+  "/gallery/Bowery Electric/Bowery.jpg",
+  "/gallery/Ortlieb's/Ortliebs.webp",
+  "/gallery/Other/X.jpeg",
+  "/gallery/Kings Road/BeatlesRooftop.webp",
+  "/gallery/Pianos/CenterShot.webp",
+  "/gallery/Ortlieb's/BackToBack.webp",
+];
 
-  const [bgImage, setBgImage] = useState("/gallery/Group.png")
-
-  useEffect(() => {
-    const checkBreakpoint = () => {
-      if (window.innerWidth < 1024) {
-        setBgImage("/gallery/Expanded.png")
-      } else {
-        setBgImage("/gallery/Group.png")
-      }
-    }
-        checkBreakpoint()
-    window.addEventListener('resize', checkBreakpoint)
-    return () => window.removeEventListener('resize', checkBreakpoint)
-  }, [])
-
-  // Set the scroll variable only on the client side
-  useEffect(() => {
-    const handleScroll = () => {
-      document.documentElement.style.setProperty("--scroll", window.scrollY.toString());
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  // Toggle audio play/pause
-  const togglePlay = (trackId: number) => {
-    const audioElement = audioRefs.current[trackId];
-
-    if (!audioElement) return;
-
-    if (isPlaying === trackId) {
-      audioElement.pause();
-      setIsPlaying(null);
-    } else {
-      // Pause any currently playing audio
-      if (isPlaying !== null && audioRefs.current[isPlaying]) {
-        audioRefs.current[isPlaying]?.pause();
-      }
-
-      audioElement.play().catch(error => {
-        console.error("Audio playback failed:", error);
-      });
-      setIsPlaying(trackId);
-    }
-  };
-
-  const socialLinks = [
-    {
-      name: "Instagram",
-      link: "https://www.instagram.com/theparkwaysband",
-      icon: <Instagram className="h-5 w-5 mr-2" />
-    },
-    {
-      name: "Spotify",
-      link: "https://open.spotify.com/artist/7dL6IcjgLQtu94eWEaO7Y9?si=rh2ye4DWTVGOnwJ13ZyK5A",
-      icon: <FaSpotify className="h-5 w-5 mr-2" />
-    },
-    {
-      name: "Apple Music",
-      link: "https://music.apple.com/us/artist/the-parkways/1814033080",
-      icon: <FaApple className="h-5 w-5 mr-2" />
-    },
-    {
-      name: "TikTok",
-      link: "https://www.tiktok.com/@the_parkways?is_from_webapp=1&sender_device=pc",
-      icon: <FaTiktok className="h-5 w-5 mr-2" />
-    },
-    {
-      name: "YouTube",
-      link: "https://www.youtube.com/@TheParkwaysBand",
-      icon: <Youtube className="h-5 w-5 mr-2" />
-    },
-    {
-      name: "Facebook",
-      link: "https://www.facebook.com/theparkways",
-      icon: <Facebook className="h-5 w-5 mr-2" />
-    },
-  ];
-
-
-
-  // Get initials from track title for placeholder
-  const getInitials = (title: string): string => {
-    return title
-      .split(' ')
-      .filter(word => /^[a-zA-Z]/.test(word)) // Filter out words that don't start with a letter
-      .map(word => word[0])
-      .join('')
-      .toUpperCase();
-  };
-
-  // Featured tracks data
-  const featuredTracks = epTracks
-
-  // Gallery preview images
-  const galleryPreviews = [
-    { src: "/gallery/Bowery Electric/Bowery.jpg", rotate: 0 },
-    { src: "/gallery/Ortlieb's/Ortliebs.webp", rotate: 0 },
-    { src: "/gallery/Other/X.jpeg", rotate: 0 },
-    { src: "/gallery/Kings Road/BeatlesRooftop.webp", rotate: 0 },
-    { src: "/gallery/Pianos/CenterShot.webp", rotate: 0 },
-    { src: "/gallery/Ortlieb's/BackToBack.webp", rotate: 0 },
-  ];
-
-
-  // Merchandise items data
-  const merchItems = [
-    {
-      id: 1,
-      name: "Original Tour Shirt",
-      image: "/merch/tour shirt.webp",
-      price: "$20"
-    },
-    {
-      id: 2,
-      name: "Kelly Green Shirt",
-      image: "/merch/KellyGreen.webp",
-      price: "$20"
-    },
-    {
-      id: 3,
-      name: "Parkways Sticker",
-      image: "/merch/Stickers.webp",
-      price: "Free with Purchase"
-    }
-  ];
-  
+export default async function Home() {
+  await connection();
+  const shows = getUpcomingShows();
 
   return (
-    <>
-      <Head>
-        <title>The Parkways Band - New Jersey Cover Band</title>
-        <meta name="description" content="The Parkways is a classic New Jersey cover band. Check out our upcoming shows, music, and more!" />
-        <meta name="keywords" content="The Parkways band, New Jersey cover band, live music, NJ band" />
-        <meta name="author" content="The Parkways" />
+    <main className="home-poster">
+      <PosterRibbon />
+      <div className="poster-shell">
+        <section aria-labelledby="home-title" className="grid items-center gap-8 pt-9 md:grid-cols-[0.95fr_1.05fr] md:gap-12 md:pt-16 lg:gap-16">
+          <div>
+            <h1 id="home-title">
+              <Image
+                src="/circle_logo_current.png"
+                alt="The Parkways"
+                width={1226}
+                height={1224}
+                sizes="(max-width: 767px) 142px, (max-width: 1023px) 186px, 208px"
+                className="h-auto w-[142px] max-w-full md:w-[186px] lg:w-[208px]"
+              />
+            </h1>
+            <p className="mt-5 max-w-[29ch] text-2xl leading-tight tracking-normal md:text-3xl">
+              South Jersey Rock and Roll playing songs that we know you know
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/music#setlist" className="poster-button">See the setlist</Link>
+              <Link href="/bookings" className="poster-button poster-button-yellow">Book the band</Link>
+            </div>
+          </div>
 
-        {/* Open Graph Meta Tags */}
-        <meta property="og:title" content="The Parkways Band - New Jersey Cover Band" />
-        <meta property="og:description" content="The Parkways is a classic New Jersey cover band playing your favorite hits. Join us for an unforgettable live experience!" />
-        <meta property="og:image" content="/logo.png" />
-        <meta property="og:url" content="https://yourwebsite.com" />
-        <meta property="og:type" content="website" />
+          <div className="relative mr-2 md:mr-3">
+            <div aria-hidden="true" className="absolute inset-0 translate-x-2 translate-y-2 bg-secondary md:translate-x-3 md:translate-y-3" />
+            <div className="relative aspect-[4/3] overflow-hidden border-2 border-[#263829] bg-[#263829]">
+              <Image
+                src="/gallery/Group.png"
+                alt="The Parkways playing in front of a red stage curtain"
+                fill
+                preload
+                sizes="(max-width: 767px) 90vw, (max-width: 1600px) 47vw, 640px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        </section>
 
-        {/* Twitter Meta Tags */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="The Parkways Band - New Jersey Cover Band" />
-        <meta name="twitter:description" content="Join The Parkways band for an unforgettable night of live music!" />
-        <meta name="twitter:image" content="/images/band-photo.jpg" />
+        <section className="poster-section mt-8 md:mt-12" aria-labelledby="home-shows">
+          <div className="poster-section-heading">
+            <h2 id="home-shows">Shows</h2>
+            <Link href="/shows" className="poster-link">Show calendar <ArrowUpRight aria-hidden="true" /></Link>
+          </div>
+          {shows.length === 0 ? (
+            <p className="poster-copy">No upcoming dates.</p>
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {shows.map(show => (
+                <li key={show.id} className="border border-[#263829]/35">
+                  <div className="relative aspect-video overflow-hidden">
+                    <Image src={show.image} alt="" fill sizes="(max-width: 639px) 90vw, 32vw" className="object-cover" />
+                  </div>
+                  <div className="space-y-2 p-4">
+                    <p className="poster-copy">{show.date}{show.time ? ` · ${show.time}` : ""}</p>
+                    <h3 className="text-2xl">{show.venue}</h3>
+                    {show.location && <p className="poster-copy">{show.location}</p>}
+                    {show.ticketLink ? (
+                      <a href={show.ticketLink} target="_blank" rel="noopener noreferrer" className="poster-link">
+                        Tickets <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    ) : <p className="poster-copy">Ticket info pending.</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        {/* Structured Data */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{
-          __html: `{
-      "@context": "https://schema.org",
-      "@type": "MusicGroup",
-      "name": "The Parkways",
-      "description": "A classic New Jersey cover band.",
-      "url": "https://yourwebsite.com",
-      "sameAs": [
-        "https://instagram.com/theparkwaysband",
-        "https://facebook.com/theparkwaysband"
-      ]
-    }` }} />
-      </Head>
-      <main className="flex flex-col items-center justify-center min-h-screen">
-        {/* Hero Section with Parallax Effect */}
-    <section className="relative w-full h-screen overflow-hidden">
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-fixed"
-        style={{
-          backgroundImage: `url('${bgImage}')`,
-          transform: "translateY(calc(var(--scroll) * 0.5px))",
-          transition: "transform 0.1s linear",
-          filter: "brightness(0.6) contrast(1.1)"
-        }}
-      />
-
-          {/* Overlay with noise texture */}
-          <div
-            className="absolute inset-0 opacity-20"
-            style={{
-              backgroundImage: "url('/noise.webp')",
-              backgroundRepeat: "repeat"
-            }}
-          />
-
-          {/* Content */}
-          <div className="relative flex flex-col items-center justify-center w-full h-full bg-black/40 text-center px-4">
-            <div className="animate-fadeIn">
-              <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold mb-4 font-display tracking-wider">
-                <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">THE PARKWAYS</span>
-              </h1>
-              <p className="mt-2 text-xl md:text-2xl font-medium text-white/90 tracking-wide mb-8">
-                SOUTH JERSEY ROCK AND ROLL
-              </p>
-              <div className="flex flex-col sm:flex-row items-center gap-4 justify-center">
-                <Button
-                  asChild
-                  size="sm"
-                  variant="default"
-                  className="h-10 md:rounded-md md:px-6 md:py-6 md:has-[>svg]:px-4 group bg-primary hover:bg-primary/90 text-lg rounded-md transition-all duration-300 text-black"
-                >
-                  <Link href="/shows">
-                    <Ticket className="mr-2 h-5 w-5 group-hover:animate-pulse" />
-                    Upcoming Shows
-                  </Link>
-                </Button>
-
-                <Button
-                  asChild
-                  size="sm"
-                  variant="outline"
-                  className="h-10 md:rounded-md md:px-6 md:py-6 md:has-[>svg]:px-4 group bg-black/30 backdrop-blur-sm border-white/20 hover:bg-black/50 text-white hover:text-secondary text-lg rounded-md transition-all duration-300"
-                >
-                  <Link href="/music">
-                    <Music className="mr-2 h-5 w-5 group-hover:animate-pulse" />
-                    Listen Now
-                  </Link>
-                </Button>
+        <section className="poster-section" aria-labelledby="home-music">
+          <div className="grid items-start gap-6 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)] md:gap-12">
+            <div className="relative aspect-square w-full max-w-[24rem] overflow-hidden border border-[#263829]/50">
+              <Image src={release.artwork} alt={`${release.title} cover`} fill sizes="(max-width: 767px) 90vw, 420px" className="object-cover" />
+            </div>
+            <div>
+              <div className="poster-section-heading">
+                <h2 id="home-music">{release.title}</h2>
+                <Link href="/music" className="poster-link">More music <ArrowUpRight aria-hidden="true" /></Link>
+              </div>
+              <TrackList tracks={release.tracks} />
+              <div className="mt-4 flex flex-wrap gap-4">
+                {listenLinks.map(link => (
+                  <a key={link.name} href={link.href} target="_blank" rel="noreferrer" className="poster-link">{link.name} <ArrowUpRight aria-hidden="true" /></a>
+                ))}
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Scroll indicator */}
-          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <ChevronDown className="h-8 w-8 text-white/70" />
+        <section className="poster-section" aria-labelledby="home-photos">
+          <div className="poster-section-heading">
+            <h2 id="home-photos">Photos</h2>
+            <Link href="/gallery" className="poster-link">Full gallery <ArrowUpRight aria-hidden="true" /></Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+            {photos.map(image => (
+              <div key={image} className="relative aspect-[4/3] overflow-hidden border border-[#263829]/35">
+                <Image src={image} alt="" fill sizes="(max-width: 767px) 46vw, 31vw" className="object-cover" />
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* Upcoming Shows Section */}
-        <section className="w-full bg-zinc-950 py-20 relative overflow-hidden">
-          {/* Decorative elements */}
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-60"></div>
-          <div className="absolute inset-y-0 right-0 w-1/4 bg-gradient-to-l from-primary/5 to-transparent"></div>
+        <div className="poster-crossover" aria-hidden="true" />
 
-          <div className="container mx-auto px-4 relative">
-            <div className="text-center mb-10">
-              <Badge
-                variant="outline"
-                className="mb-2 border-primary/40 text-primary"
-              >
-                LIVE PERFORMANCES
-              </Badge>
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">Upcoming Shows</h2>
-              <p className="text-gray-400 max-w-2xl mx-auto">
-                Catch The Parkways live across New Jersey, New York, and Pennsylvania
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {shows.map(show => {
-                // Extract date parts
-                const date = new Date(show.date);
-                const day = date.toLocaleDateString('en-US', { day: 'numeric' });
-                const month = date.toLocaleDateString('en-US', { month: 'short' });
-
-                return (
-                  <Card
-                    key={show.id}
-                    className="bg-zinc-900/50 border-white/5 overflow-hidden group hover:border-primary/30 transition-all duration-300 py-0"
-                  >
-                    <div className="relative h-44 overflow-hidden">
-                      <Image
-                        src={show.image}
-                        alt={`${show.venue}`}
-                        fill
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
-
-                      {/* Date overlay */}
-                      <div className="absolute top-4 left-4 flex flex-col items-center p-2 rounded-lg bg-black/70 backdrop-blur-sm border border-white/10 group-hover:border-primary/30 transition-all">
-                        <span className="text-sm text-primary">{month}</span>
-                        <span className="text-xl font-bold">{day}</span>
-                      </div>
-                    </div>
-
-                    <CardContent className="p-4">
-                      <h3 className="text-xl font-bold group-hover:text-primary transition-colors duration-300">
-                        {show.venue}
-                      </h3>
-
-                      <div className="flex items-center gap-1 text-gray-400 text-sm mt-1">
-                        <MapPin className="h-4 w-4" />
-                        <span>{show.location}</span>
-                      </div>
-
-                      <div className="mt-4 flex items-center justify-between">
-                        {show.ticketLink ? (
-                          <Button
-                            asChild
-                            variant="default"
-                            size="sm"
-                            className="bg-primary text-black hover:bg-primary/90 w-full"
-                          >
-                            <a
-                              href={show.ticketLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Get Tickets
-                            </a>
-                          </Button>
-                        ) : (
-                          <Button
-                            asChild
-                            variant="outline"
-                            size="sm"
-                            className="border-white/20 hover:bg-white/5 w-full"
-                          >
-                            <span>
-                              Free Entry
-                            </span>
-                          </Button>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-
-            <div className="text-center mt-8">
-              <Button
-                asChild
-                variant="link"
-                className="text-primary hover:text-primary/90 group"
-              >
-                <Link href="/shows">
-                  View all upcoming shows
-                  <ChevronRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
-            </div>
+        <section className="poster-section" aria-labelledby="home-merch">
+          <div className="poster-section-heading">
+            <h2 id="home-merch">Merch</h2>
+            <Link href="/merch" className="poster-link">Merch details <ArrowUpRight aria-hidden="true" /></Link>
           </div>
-        </section>
-
-        {/* Featured Music Section */}
-        <section className="w-full bg-black py-20 relative">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-10">
-              <Badge
-                variant="outline"
-                className="mb-2 border-secondary/40 text-secondary"
-              >
-                OUR MUSIC
-              </Badge>
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">Featured Tracks</h2>
-              <p className="text-gray-400 max-w-2xl mx-auto">
-                Preview songs from our new EP, available on all major streaming platforms
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featuredTracks.map(track => {
-                // Generate initials for fallback
-                const initials = getInitials(track.title);
-                const gradientClass = track.id % 2 === 0
-                  ? "from-primary/70 to-primary/30"
-                  : "from-secondary/70 to-secondary/30";
-
-                return (
-                  <Card
-                    key={track.id}
-                    className="bg-zinc-900/50 border-white/5 overflow-hidden transition-all duration-300 hover:border-secondary/30 pt-0"
-                  >
-                    <div className="relative aspect-square overflow-hidden group">
-                      {/* Fallback element that will show if image fails to load */}
-                      <div className={`absolute inset-0 bg-gradient-to-br ${gradientClass} flex items-center justify-center z-0`}>
-                        <span className="text-5xl md:text-6xl font-bold text-black/80">
-                          {initials}
-                        </span>
-
-                        {/* Decorative vinyl record effect */}
-                        <div className="absolute w-3/5 h-3/5 border-4 border-black/10 rounded-full flex items-center justify-center">
-                          <div className="w-1/3 h-1/3 bg-black/20 rounded-full">
-                            <div className="w-1/2 h-1/2 bg-black/10 rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Actual image that will hide the fallback if it loads successfully */}
-                      {track.coverArt ? (
-                        <Image
-                          src={track.coverArt}
-                          alt={track.title}
-                          fill
-                          className="object-cover transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 z-10 relative"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                        />
-                      ) : null}
-
-                      <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-70 z-20"></div>
-
-                      {/* Play button - moved to bottom right */}
-                      <button
-                        className="absolute bottom-3 right-3 z-30 group"
-                        onClick={() => track.audioPreview ? togglePlay(track.id) : null}
-                        aria-label={isPlaying === track.id ? "Pause" : "Play"}
-                      >
-                        <div className={`
-                        w-10 h-10 rounded-full flex items-center justify-center
-                        transition-all duration-300 transform
-                        ${isPlaying === track.id
-                            ? 'bg-primary text-black shadow-lg shadow-primary/30'
-                            : 'bg-black/70 group-hover:bg-primary/90 group-hover:scale-110 text-white group-hover:text-black'}
-                      `}>
-                          {isPlaying === track.id ? (
-                            <Pause className="h-4 w-4" />
-                          ) : (
-                            <Play className="h-4 w-4" />
-                          )}
-                        </div>
-                      </button>
-
-                      {/* Hidden audio element for preview */}
-                      {track.audioPreview && (
-                        <audio
-                          ref={el => { audioRefs.current[track.id] = el }}
-                          src={track.audioPreview}
-                          onEnded={() => setIsPlaying(null)}
-                        />
-                      )}
-                    </div>
-
-                    <CardContent className="p-4">
-                      <h3 className="font-bold text-lg">{track.title}</h3>
-
-                      <div className="flex items-center justify-between mt-1">
-                        <span className="text-gray-400 text-sm flex items-center">
-                          <Clock className="h-3.5 w-3.5 mr-1" />
-                          {track.length}
-                        </span>
-
-                        <Badge variant="outline" className="text-secondary border-secondary/30">
-                          Demo
-                        </Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-
-            <div className="mt-12 text-center">
-              <Button
-                asChild
-                variant="default"
-                size="lg"
-                className="bg-secondary hover:bg-secondary/90 text-black"
-              >
-                <Link href="/music">
-                  <Music className="mr-2 h-5 w-5" />
-                  Explore Our Full Catalog
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </section>
-
-
-
-        {/* Gallery Preview Section */}
-        <section className="w-full bg-black pb-16 pt-12">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <Badge
-                variant="outline"
-                className="mb-2 border-secondary/40 text-secondary"
-              >
-                PHOTO GALLERY
-              </Badge>
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">Behind The Scenes</h2>
-              <p className="text-gray-400 max-w-2xl mx-auto">
-                Pictures of our performances and backstage
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-1 md:gap-3">
-              {galleryPreviews.map((image, index) => (
-                <div
-                  key={index}
-                  className="relative aspect-square overflow-hidden group cursor-pointer"
-                >
-                  <Image
-                    src={image.src}
-                    alt={`Gallery preview ${index + 1}`}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    sizes="(max-width: 768px) 50vw, 33vw"
-                    style={{ transform: `rotate(${image.rotate}deg)` }} // Apply inline rotation
-                  />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    {/* Overlay effect */}
-                  </div>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+            {merch.map(item => (
+              <li key={item.name} className="border border-[#263829]/35">
+                <div className="relative aspect-square overflow-hidden bg-primary/16">
+                  <Image src={item.image} alt={item.name} fill sizes="(max-width: 767px) 46vw, 31vw" className="object-contain" />
                 </div>
-              ))}
-            </div>
+                <div className="flex flex-wrap justify-between gap-x-3 border-t border-[#263829]/35 p-3">
+                  <h3>{item.name}</h3>
+                  <p className="text-sm">{item.price}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-            <div className="text-center mt-12">
-              <Button
-                asChild
-                variant="default"
-                size="lg"
-                className="bg-gradient-to-r from-primary to-secondary text-black hover:opacity-90"
-              >
-                <Link href="/gallery">
-                  View Full Gallery
-                  <ChevronRight className="ml-1 h-4 w-4" />
-                </Link>
-              </Button>
+        <section className="poster-section" aria-labelledby="home-bookings">
+          <div className="flex flex-wrap items-center justify-between gap-4 border border-[#263829] bg-primary/30 p-5 md:px-8 md:py-6">
+            <div>
+              <h2 id="home-bookings" className="poster-title">Booking</h2>
+              <p className="poster-copy mt-2">Send us the date and venue.</p>
             </div>
+            <Link href="/bookings" className="poster-button poster-button-yellow">Contact the band</Link>
           </div>
         </section>
 
-        {/* Merchandise Section */}
-        <section className="w-full bg-zinc-950 pt-10 relative overflow-hidden">
-          {/* Decorative elements */}
-          <div className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-secondary/5 to-transparent"></div>
-          <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-primary/5 to-transparent"></div>
-
-          <div className="container mx-auto px-4 relative">
-            <div className="text-center mb-12">
-              <Badge
-                variant="outline"
-                className="mb-2 border-secondary/40 text-secondary"
-              >
-                MERCHANDISE
-              </Badge>
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">Take The Parkways Home</h2>
-              <p className="text-gray-400 max-w-2xl mx-auto">
-                Official Parkways merchandise, available at shows
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
-              {merchItems.map(item => (
-                <Card
-                  key={item.id}
-                  className="bg-zinc-900/50 border-white/5 overflow-hidden transition-all duration-300 hover:border-secondary/30 p-0"
-                >
-                  <div className="relative aspect-square overflow-hidden group">
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      className="object-contain transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
-                    />
-                  </div>
-
-                  <CardContent className=" text-center">
-                    <h3 className="font-bold text-lg mb-1">{item.name}</h3>
-                    {/* <p className="text-secondary font-medium">{item.price}</p> */}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            <div className="text-center mt-10">
-              <Button
-                asChild
-                variant="default"
-                size="lg"
-                className="bg-secondary hover:bg-secondary/90 text-black"
-              >
-                <Link href="/merch">
-                  <ShoppingBag className="mr-2 h-5 w-5" />
-                  View All Merchandise
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </section>
-
-        {/* Book Now CTA Section (replacing testimonials) */}
-        <section className="w-full bg-zinc-950 py-20 relative overflow-hidden">
-          {/* Decorative background elements */}
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-secondary/10 opacity-20"></div>
-          <div
-            className="absolute inset-0 opacity-5 bg-cover bg-center"
-            style={{
-              backgroundImage: "url('/gallery/DOTF/smiles.webp')",
-              backgroundSize: "cover",
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-              filter: "blur(2px)"
-            }}
-          />
-
-          <div className="container mx-auto px-4 relative">
-            <div className="max-w-4xl mx-auto bg-zinc-900/70 p-8 md:p-12 rounded-xl border border-white/10 backdrop-blur-sm">
-              <div className="text-center mb-8">
-                <Badge
-                  variant="outline"
-                  className="mb-4 border-primary/40 text-primary"
-                >
-                  BOOKING
-                </Badge>
-                <h2 className="text-3xl md:text-5xl font-bold mb-4">Ready to Rock Your Event?</h2>
-                <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
-                  The Parkways are available for bars, breweries, parties, festivals, roadside attractions, Bar Mitzvahs and beyond throughout New Jersey, Pennsylvania, and New York.
-                </p>
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-gradient-to-r from-primary to-secondary text-black font-bold py-6 px-10 rounded-md transition-all duration-300 hover:shadow-lg hover:shadow-primary/20"
-                >
-                  <Link href="/bookings">
-                    <Mail className="mr-2 h-5 w-5" />
-                    Book The Parkways
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Social Media Section */}
-        <section className="w-full bg-black px-4 py-16">
-          <div className="max-w-6xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-10 text-white">
-              Connect With <span className="text-primary">The Parkways</span>
-            </h2>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-              {socialLinks.map((social) => (
-                social.link ? (
-                  <a
-                    key={social.name}
-                    href={social.link}
-                    className="flex items-center justify-center px-4 py-3 bg-zinc-900 hover:bg-zinc-800 text-white border border-white/10 rounded-md shadow-md hover:shadow-primary/20 transition-all duration-300 group"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className="group-hover:text-primary transition-colors duration-300">
-                      {social.icon}
-                    </span>
-                    <span>{social.name}</span>
-                  </a>
-                ) : (
-                  <div key={social.name} className="relative">
-                    <button
-                      // onClick={social.action}
-                      className="flex items-center justify-center w-full px-4 py-3 bg-zinc-900 hover:bg-zinc-800 text-white border border-white/10 rounded-md shadow-md hover:shadow-primary/20 transition-all duration-300 group"
-                    >
-                      <span className="group-hover:text-primary transition-colors duration-300">
-                        {social.icon}
-                      </span>
-                      <span>{social.name}</span>
-                    </button>
-                    {message && activeButton === social.name && (
-                      <div className="absolute left-1/2 transform -translate-x-1/2 mt-2 bg-black/90 text-white px-4 py-2 rounded-md shadow-lg text-sm whitespace-nowrap z-50 border border-primary/30">
-                        {message}
-                      </div>
-                    )}
-                  </div>
-                )
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-    </>
+        <div className="poster-roadbed" aria-hidden="true" />
+      </div>
+    </main>
   );
 }
-

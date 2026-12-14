@@ -30,26 +30,31 @@
 
 :root {
   --radius: 0.625rem;
+  --parkways-green: #a9cd79;
+  --parkways-yellow: #f6ce4e;
   
-  /* Light theme values - not used since we're dark-only */
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.67 0.2 142.5); /* Green (#4CAF50) */
+  --poster-paper: #f4edda;
+  --poster-ink: #263829;
+  --poster-rule: #26382952;
+  --poster-green-paper: #e3edce;
+  --background: var(--poster-paper);
+  --foreground: var(--poster-ink);
+  --card: var(--poster-paper);
+  --card-foreground: var(--poster-ink);
+  --popover: var(--poster-paper);
+  --popover-foreground: var(--poster-ink);
+  --primary: var(--parkways-green);
   --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.85 0.15 95); /* Yellow (#FFEB3B) */
+  --secondary: var(--parkways-yellow);
   --secondary-foreground: oklch(0.145 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --muted: var(--poster-green-paper);
+  --muted-foreground: #445844;
+  --accent: var(--poster-green-paper);
+  --accent-foreground: var(--poster-ink);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.67 0.2 142.5); /* Green */
+  --border: var(--poster-rule);
+  --input: var(--poster-rule);
+  --ring: var(--parkways-green);
 
   /* Chart colors */
   --chart-1: oklch(0.67 0.2 142.5); /* Green */
@@ -68,7 +73,7 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.67 0.2 142.5); /* Green */
 
-  --swiper-navigation-color: oklch(0.67 0.2 142.5); /* Green (#4CAF50) */
+  --swiper-navigation-color: var(--parkways-green);
 
 }
 
@@ -79,9 +84,9 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.67 0.2 142.5); /* Green (#4CAF50) */
+  --primary: var(--parkways-green);
   --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.85 0.15 95); /* Yellow (#FFEB3B) */
+  --secondary: var(--parkways-yellow);
   --secondary-foreground: oklch(0.145 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
@@ -90,7 +95,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.67 0.2 142.5); /* Green */
+  --ring: var(--parkways-green);
 
   /* Chart colors */
   --chart-1: oklch(0.67 0.2 142.5); /* Green */
@@ -250,4 +255,199 @@
       text-shadow: 0 0 10px rgb(76 175 80 / 0.6);
     }
   }
+}
+
+
+body {
+  background: var(--poster-paper);
+  color: var(--poster-ink);
+}
+
+.home-poster,
+.poster-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  padding-top: 72px;
+  background: var(--poster-paper);
+  color: var(--poster-ink);
+}
+
+.poster-shell {
+  position: relative;
+  width: min(100% - clamp(3.4rem, 10vw, 10rem), 68rem);
+  margin-inline: auto;
+}
+
+.poster-ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.poster-crossover {
+  height: clamp(4.25rem, 9vw, 7rem);
+}
+
+.poster-roadbed {
+  height: clamp(6rem, 12vw, 10rem);
+}
+
+.poster-section {
+  padding-block: clamp(1.4rem, 4vw, 3rem);
+  border-top: 1px solid color-mix(in srgb, var(--poster-ink) 45%, transparent);
+}
+
+.poster-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.poster-section-heading h2,
+.poster-title {
+  font-size: clamp(1.8rem, 3.4vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+.poster-copy {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+.poster-link,
+.poster-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.poster-link {
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+
+.poster-link svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex-shrink: 0;
+}
+
+.poster-button {
+  min-height: 44px;
+  padding: 0.38rem 0.85rem;
+  border: 1px solid var(--poster-ink);
+  background: var(--parkways-green);
+}
+
+.poster-button-yellow {
+  background: var(--parkways-yellow);
+}
+
+.poster-filter[aria-pressed="false"]:not(:hover) {
+  background: transparent;
+}
+
+.poster-button:hover,
+.poster-link:hover {
+  background: color-mix(in srgb, var(--parkways-yellow) 50%, var(--poster-paper));
+}
+
+:is(.home-poster, .poster-page, .poster-header, .poster-footer, .poster-drawer, .poster-dialog) :is(a, button, input, textarea, summary):focus-visible {
+  outline: 2px solid var(--poster-ink);
+  outline-offset: 3px;
+}
+
+.poster-header,
+.poster-drawer,
+.poster-dialog {
+  background: var(--poster-paper);
+  color: var(--poster-ink);
+  border-color: var(--poster-rule);
+  border-style: solid;
+}
+
+.poster-header {
+  border-bottom-width: 1px;
+}
+
+.poster-footer {
+  background: var(--poster-green-paper);
+  border-top: 1px solid var(--poster-rule);
+}
+
+.poster-wordmark {
+  font: 700 1.3rem/1 var(--font-display);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.poster-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 0.3em;
+}
+
+.poster-nav-link:is(:hover, [aria-current="page"]) {
+  text-decoration: underline;
+}
+
+.poster-page {
+  min-height: 65vh;
+}
+
+.poster-masthead {
+  padding-block: clamp(1.9rem, 5vw, 4.3rem) clamp(1.4rem, 3vw, 2.4rem);
+}
+
+.poster-masthead h1 {
+  margin: 0;
+  font-size: clamp(3rem, 8vw, 6.6rem);
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.poster-masthead p {
+  max-width: 55ch;
+  margin: 0.8rem 0 0;
+}
+
+.poster-copy p {
+  margin-bottom: 0;
+}
+
+.poster-panel {
+  border: 1px solid var(--poster-rule);
+  background: var(--poster-green-paper);
+}
+
+.poster-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--poster-rule);
+  background: #faf5e7;
+  color: var(--poster-ink);
+  padding: 0.45rem 0.6rem;
+  border-radius: 0;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+
+.poster-field:disabled,
+.poster-button:disabled {
+  opacity: 0.65;
 }

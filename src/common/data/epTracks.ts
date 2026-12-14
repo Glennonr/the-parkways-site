@@ -1,49 +1,29 @@
-// **Editing the list of songs here will update the Songs page and the home page**
-// **Be sure to add any audio files into 
-
 export type Track = {
   id: number;
   title: string;
-  length: string;
-  coverArt?: string;
-  audioPreview?: string;
+  audioPreview: string;
 };
 
-// EP tracks data
-export const epTracks: Track[] = [
-  {
-    id: 1,
-    title: "Waiting Again",
-    length: "2:40",
-    audioPreview: "/audio/Waiting Again Mix 3.mp3",
-    coverArt: "/QuickHitters.webp"
-  },
-  {
-    id: 2,
-    title: "Middle Distance Baby",
-    length: "3:07",
-    audioPreview: "/audio/Middle Distance Mix 1.mp3",
-    coverArt: "/QuickHitters.webp"
-  },
-  {
-    id: 3,
-    title: "Spin",
-    length: "2:13",
-    audioPreview: "/audio/Spin Mix 3.mp3",
-    coverArt: "/QuickHitters.webp"
-  },
-  {
-    id: 4,
-    title: "Avaline",
-    length: "2:50",
-    audioPreview: "/audio/Avaline-Demo.mp3",
-    coverArt: "/QuickHitters.webp"
-  },
-  {
-    id: 5,
-    title: "Zynnie",
-    length: "3:33",
-    audioPreview: "/audio/Zynnie-Demo.mp3",
-    coverArt: "/QuickHitters.webp"
-  },
+export const previewLengthSeconds = 30;
+
+const waitingAgain = { id: 1, title: "Waiting Again", audioPreview: "/audio/waiting-again.mp3" };
+const middleDistanceBaby = { id: 2, title: "Middle Distance Baby", audioPreview: "/audio/middle-distance-baby.mp3" };
+
+export const release = {
+  title: "Quick Hitters",
+  artwork: "/QuickHitters.webp",
+  published: "May 2025",
+  tracks: [
+    waitingAgain,
+    middleDistanceBaby,
+    { id: 3, title: "Spin", audioPreview: "/audio/spin.mp3" },
+    { id: 4, title: "Avaline", audioPreview: "/audio/avaline.mp3" },
+    { id: 5, title: "Zynnie", audioPreview: "/audio/zynnie.mp3" },
+  ] satisfies Track[],
+};
+
+export const pressTracks: Track[] = [
+  { id: 6, title: "Gotta Be Taken", audioPreview: "/audio/gotta-be-taken.mp3" },
+  waitingAgain,
+  middleDistanceBaby,
 ];
