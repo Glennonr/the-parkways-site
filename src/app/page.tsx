@@ -38,7 +38,7 @@ export default async function Home() {
               />
             </h1>
             <p className="mt-5 max-w-[29ch] text-2xl leading-tight tracking-normal md:text-3xl">
-              South Jersey Rock and Roll playing songs that we know you know
+              South Jersey Rock and Roll, playing songs that we know you know
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/music#setlist" className="poster-button">See the setlist</Link>

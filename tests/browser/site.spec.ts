@@ -42,7 +42,7 @@ test("the original wordmark and smaller circle logo introduce the setlist", asyn
   const badge = page.getByRole("heading", { level: 1 }).getByRole("img", { name: "The Parkways" });
   await expect(badge).toBeVisible();
   expect((await badge.boundingBox())?.width).toBeLessThan(160);
-  await expect(page.getByText("South Jersey Rock and Roll playing songs that we know you know")).toBeVisible();
+  await expect(page.getByText("South Jersey Rock and Roll, playing songs that we know you know")).toBeVisible();
   await page.getByRole("link", { name: "See the setlist" }).click();
   await expect(page).toHaveURL(/\/music#setlist$/);
   await expect(page.locator("#setlist").getByText("Hungry Heart", { exact: true })).toBeVisible();
