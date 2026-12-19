@@ -39,10 +39,12 @@ for (const width of [1440, 390]) {
 test("the cover-band homepage introduces the setlist", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.locator("header").getByRole("img", { name: "The Parkways" })).toHaveAttribute("src", /logo\.png/);
-  await expect(page.getByRole("heading", { level: 1, name: "The Parkways" })).toBeVisible();
+  await expect(page.locator("header").getByRole("img", { name: "The Parkways" })).toHaveAttribute("src", /circle_logo_current\.png/);
+  await expect(page.getByRole("heading", { level: 1, name: "The Parkways" })).toBeAttached();
   await expect(page.getByText("The Parkways are getting repaved.", { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: "Road Work Ahead, Expect Noise" })).toBeVisible();
+  await expect(page.locator("#home-title img")).toBeHidden();
+  expect((await page.getByRole("img", { name: "Road Work Ahead, Expect Noise" }).boundingBox())!.y).toBeLessThan((await page.getByText("The Parkways are getting repaved.", { exact: true }).boundingBox())!.y);
   await expect(page.locator('.rotating-tagline-line[data-active="true"]')).toHaveText("South Jersey Rock and Roll, playing songs that we know you know.");
   await expect(page.getByRole("list", { name: "Featured cover songs" }).locator("li")).toHaveCount(6);
   await expect(page.getByText("Quick Hitters", { exact: true })).toHaveCount(0);

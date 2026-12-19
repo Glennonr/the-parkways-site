@@ -35,7 +35,7 @@ export default function Header() {
     <header className="poster-header fixed inset-x-0 top-0 z-50">
       <div className="poster-shell flex min-h-[72px] items-center justify-between gap-3">
         <Link href="/" className="inline-flex shrink-0 items-center" aria-current={pathname === "/" ? "page" : undefined}>
-          <Image src="/logo.png" alt="The Parkways" width={3044} height={1448} sizes="(max-width: 767px) 124px, 144px" className="h-auto w-[124px] md:w-[144px]" />
+          <Image src="/circle_logo_current.png" alt="The Parkways" width={1226} height={1224} sizes="(max-width: 767px) 54px, 58px" className="h-auto w-[54px] md:w-[58px]" />
         </Link>
         <nav aria-label="Primary navigation" className="hidden items-center gap-4 md:flex lg:gap-6">
           {menuLinks(false)}

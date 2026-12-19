@@ -16,19 +16,20 @@ export default async function Home() {
     <main className="home-poster">
       <PosterRibbon />
       <div className="poster-shell">
-        <section aria-labelledby="home-title" className="grid items-center gap-8 pt-9 md:grid-cols-[0.95fr_1.05fr] md:gap-12 md:pt-16 lg:gap-16">
+        <section aria-labelledby="home-title" className="grid items-center gap-6 pt-6 md:grid-cols-[0.95fr_1.05fr] md:gap-12 md:pt-16 lg:gap-16">
           <div>
-            <h1 id="home-title">
+            <h1 id="home-title" className="sr-only md:not-sr-only">
+              <span className="sr-only md:hidden">The Parkways</span>
               <Image
                 src="/circle_logo_current.png"
                 alt="The Parkways"
                 width={1226}
                 height={1224}
-                sizes="(max-width: 767px) 142px, (max-width: 1023px) 186px, 208px"
-                className="h-auto w-[142px] max-w-full md:w-[186px] lg:w-[208px]"
+                sizes="(max-width: 1023px) 186px, 208px"
+                className="hidden h-auto max-w-full md:block md:w-[186px] lg:w-[208px]"
               />
             </h1>
-            <p className="mt-5 max-w-[28ch] text-3xl leading-tight tracking-normal md:text-4xl">
+            <p className="max-w-[28ch] text-3xl leading-tight tracking-normal md:mt-5 md:text-4xl">
               The Parkways are getting repaved.
             </p>
             <RotatingTagline />
@@ -37,7 +38,7 @@ export default async function Home() {
               <Link href="/bookings" className="poster-button poster-button-yellow">Book the band</Link>
             </div>
           </div>
-          <div className="flex justify-center">
+          <div className="order-first flex justify-center md:order-none">
             <div role="img" aria-label="Road Work Ahead, Expect Noise" className="roadwork-sign w-full max-w-[15rem] md:max-w-[21rem] lg:max-w-[22rem]">
               <span aria-hidden="true" className="roadwork-sign-bolt roadwork-sign-bolt-top" />
               <p aria-hidden="true">ROAD WORK<br />AHEAD<br />EXPECT NOISE</p>
