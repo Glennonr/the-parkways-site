@@ -15,9 +15,12 @@ export default async function Shows() {
     <PosterPage title="Shows">
       {shows.length === 0 ? (
         <div className="poster-panel mb-10 px-5 py-7 md:px-8">
-          <h2 className="poster-title">No upcoming dates</h2>
-          <p className="poster-copy mt-3">Want us at your venue? Send us a date.</p>
-          <Link href="/bookings" className="poster-button poster-button-yellow mt-2">Contact for booking</Link>
+          <h2 className="poster-title">Upcoming shows</h2>
+          <p className="poster-copy mt-2 mb-0">Date and venue coming soon.</p>
+          <div className="mt-3 border-t border-[#263829]/30 pt-4">
+            <p className="poster-copy">Want us at your venue? Send us a date.</p>
+            <Link href="/bookings" className="poster-button poster-button-yellow mt-2">Contact for booking</Link>
+          </div>
         </div>
       ) : (
         <PosterSection id="upcoming" title="Upcoming dates">

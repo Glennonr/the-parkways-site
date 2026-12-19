@@ -1,13 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { coverSongCategories } from "../../src/common/data/coverSongs";
 
 const pages = [
   ["/", "The Parkways"],
   ["/shows", "Shows"],
-  ["/music", "Music"],
+  ["/music", "The setlist"],
   ["/gallery", "Photos"],
   ["/merch", "Merch"],
   ["/about", "About the band"],
-  ["/bookings", "Book the band"],
+  ["/bookings", "Hire the road crew"],
   ["/EPK", "Press kit"],
 ] as const;
 
@@ -35,57 +36,101 @@ for (const width of [1440, 390]) {
   });
 }
 
-test("the original wordmark and smaller circle logo introduce the setlist", async ({ page }) => {
+test("the cover-band homepage introduces the setlist", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator("header").getByRole("img", { name: "The Parkways" })).toHaveAttribute("src", /logo\.png/);
-  const badge = page.getByRole("heading", { level: 1 }).getByRole("img", { name: "The Parkways" });
-  await expect(badge).toBeVisible();
-  expect((await badge.boundingBox())?.width).toBeLessThan(160);
-  await expect(page.getByText("South Jersey Rock and Roll, playing songs that we know you know")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "The Parkways" })).toBeVisible();
+  await expect(page.getByText("The Parkways are getting repaved.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Road Work Ahead, Expect Noise" })).toBeVisible();
+  await expect(page.locator('.rotating-tagline-line[data-active="true"]')).toHaveText("South Jersey Rock and Roll, playing songs that we know you know.");
+  await expect(page.getByRole("list", { name: "Featured cover songs" }).locator("li")).toHaveCount(6);
+  await expect(page.getByText("Quick Hitters", { exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "See the setlist" }).click();
   await expect(page).toHaveURL(/\/music#setlist$/);
   await expect(page.locator("#setlist").getByText("Hungry Heart", { exact: true })).toBeVisible();
+  await expect(page.locator("#setlist li")).toHaveCount(coverSongCategories.flatMap(category => category.songs).length);
   await expect(page).toHaveTitle(/Music/);
 });
 
-test("the mobile menu and gallery work with a keyboard", async ({ page }) => {
+test("the homepage tagline cycles without shifting the layout and can be paused", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  const activeTagline = page.locator('.rotating-tagline-line[data-active="true"]');
+  const taglineControl = page.getByRole("button", { name: "Pause tagline rotation" });
+  const initialHeight = (await taglineControl.boundingBox())?.height;
+  await expect(activeTagline).toContainText("South Jersey Rock and Roll");
+
+  await page.clock.fastForward(6500);
+  await expect(activeTagline).toHaveText("Expect delays.");
+  expect((await taglineControl.boundingBox())?.height).toBe(initialHeight);
+
+  await taglineControl.click();
+  await page.clock.fastForward(6500);
+  await expect(activeTagline).toHaveText("Expect delays.");
+  await page.getByRole("button", { name: "Resume tagline rotation" }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.fastForward(6500);
+  await expect(activeTagline).toHaveText("Fresh pavement. Familiar songs");
+});
+
+test("homepage visits rotate the song selection while keeping a balance of styles", async ({ page }) => {
+  const selections = new Set<string>();
+
+  for (let visit = 0; visit < 3; visit++) {
+    await page.goto("/");
+    const songs = await page.getByRole("list", { name: "Featured cover songs" }).locator("li").evaluateAll(items =>
+      items.map(item => Array.from(item.querySelectorAll("span")).map(span => span.textContent).join(" - ")),
+    );
+
+    expect(songs).toHaveLength(6);
+    expect(new Set(songs).size).toBe(6);
+    expect(new Set(songs.map(song => song.split(" - ")[1])).size).toBe(6);
+    expect(coverSongCategories.map(category => songs.filter(song => category.songs.includes(song)).length)).toEqual([2, 2, 1, 1]);
+    selections.add(songs.join("|"));
+  }
+
+  expect(selections.size).toBeGreaterThan(1);
+});
+
+test("the mobile menu works with a keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Open menu" }).press("Enter");
   const menu = page.getByRole("dialog", { name: "The Parkways" });
   await expect(menu).toBeVisible();
-  await menu.getByRole("link", { name: "Gallery" }).press("Enter");
-  await expect(page).toHaveURL(/\/gallery$/);
-  await page.getByRole("button", { name: "Bowery Electric", exact: true }).press("Space");
-  const photos = page.getByRole("button", { name: /^Open photo/ });
-  await expect(photos).toHaveCount(2);
-  const first = photos.first();
-  await first.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Bowery Electric" });
-  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(first).toBeFocused();
+  await menu.getByRole("link", { name: "Music" }).press("Enter");
+  await expect(page).toHaveURL(/\/music$/);
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("heading", { name: "The setlist", exact: true })).toBeVisible();
 });
 
-test("music loads the compact preview only when requested", async ({ page }) => {
-  await page.goto("/music");
-  await expect(page.locator("audio")).not.toHaveAttribute("src");
-  const clip = page.waitForResponse(response => new URL(response.url()).pathname === "/audio/waiting-again.mp3");
-  await page.getByRole("button", { name: "Play Waiting Again", exact: true }).click();
-  expect([200, 206]).toContain((await clip).status());
-  const pause = page.getByRole("button", { name: "Pause Waiting Again", exact: true });
-  await expect(pause).toBeVisible();
-  await pause.click();
-  await expect(page.getByRole("button", { name: "Play Waiting Again", exact: true })).toBeVisible();
-});
-
-test("the direct contact and venue downloads are available without submitting a booking", async ({ page }) => {
+test("the direct contact and current press information are available without submitting a booking", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/bookings");
-  await expect(page.getByRole("link", { name: "theparkwaysband@gmail.com" }).first()).toHaveAttribute("href", /^mailto:/);
-  await page.getByRole("link", { name: "View press kit" }).click();
+  const main = page.getByRole("main");
+  const email = main.getByRole("link", { name: "Email the band" });
+  const pressKit = main.getByRole("link", { name: "View press kit" });
+  await expect(email).toHaveAttribute("href", "mailto:theparkwaysband@gmail.com");
+  await expect(email).toBeInViewport();
+  await expect(pressKit).toBeInViewport();
+  await expect(main.locator("form")).toHaveCount(0);
+  await pressKit.click();
   await expect(page).toHaveURL(/\/EPK$/);
-  await expect(page.getByRole("link", { name: "Press kit PDF" })).toHaveAttribute("download", "");
-  await expect(page.getByRole("link", { name: "Download stage plot" })).toHaveAttribute("href", "/Stage%20Plot.pdf");
+  await expect(page.getByText("Contact the band for availability and current stage requirements.")).toBeVisible();
+  await expect(page.locator("a[download]")).toHaveCount(0);
+});
+
+test("the single website omits retired campaign routes and previous media", async ({ page }) => {
+  for (const [url] of pages) {
+    await page.goto(url);
+    const main = page.getByRole("main");
+    await expect(main.getByText("Quick Hitters", { exact: true })).toHaveCount(0);
+    await expect(main.locator('img[src*="gallery"], img[src*="band_members"], audio, iframe')).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Local campaign previews" })).toHaveCount(0);
+  }
+  for (const route of ["/preview/roadwork", "/preview/detour", "/QuickHitters.webp", "/gallery/Group.png", "/EPK.pdf", "/audio/spin.mp3"]) {
+    const response = await page.request.get(route);
+    expect(response.status(), route).toBe(404);
+  }
 });

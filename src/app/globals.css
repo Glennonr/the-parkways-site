@@ -353,6 +353,10 @@ body {
   background: var(--parkways-yellow);
 }
 
+.poster-filter {
+  padding-inline: 0.6rem;
+}
+
 .poster-filter[aria-pressed="false"]:not(:hover) {
   background: transparent;
 }
@@ -437,7 +441,7 @@ body {
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  border: 1px solid var(--poster-rule);
+  border: 1px solid color-mix(in srgb, var(--poster-ink) 65%, transparent);
   background: #faf5e7;
   color: var(--poster-ink);
   padding: 0.45rem 0.6rem;
@@ -450,4 +454,86 @@ body {
 .poster-field:disabled,
 .poster-button:disabled {
   opacity: 0.65;
+}
+
+.roadwork-sign {
+  --sign-orange: #f3651a;
+  --sign-ink: #242620;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+.roadwork-sign::before {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  z-index: -1;
+  transform: rotate(45deg);
+  border-radius: 3.5%;
+  border: clamp(3px, 0.45vw, 6px) solid var(--sign-orange);
+  background: var(--sign-orange);
+  box-shadow: inset 0 0 0 clamp(3px, 0.55vw, 7px) var(--sign-ink);
+}
+
+.roadwork-sign p {
+  margin: 0;
+  color: var(--sign-ink);
+  font-size: 13.8cqw;
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: 0;
+  text-align: center;
+  transform: translateY(-0.8cqw);
+}
+
+.roadwork-sign-bolt {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 3.2cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #777870;
+  border-radius: 50%;
+  background: #bfc1b8;
+}
+
+.roadwork-sign-bolt::after {
+  content: "";
+  width: 64%;
+  aspect-ratio: 1;
+  background: #85877f;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.roadwork-sign-bolt-top { top: 10%; }
+.roadwork-sign-bolt-bottom { top: 90%; }
+
+.rotating-tagline {
+  display: grid;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rotating-tagline-line {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.rotating-tagline-line[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotating-tagline-line[data-active="true"] {
+    transition: none;
+  }
 }

@@ -10,8 +10,6 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/common/componen
 const navigation = [
   { href: "/shows", label: "Shows" },
   { href: "/music", label: "Music" },
-  { href: "/gallery", label: "Gallery" },
-  { href: "/merch", label: "Merch" },
   { href: "/about", label: "About" },
 ];
 

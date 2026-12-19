@@ -16,16 +16,6 @@
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://www.theparkwaysband.com/gallery</loc>
-        <changefreq>weekly</changefreq>
-        <priority>0.6</priority>
-    </url>
-    <url>
-        <loc>https://www.theparkwaysband.com/merch</loc>
-        <changefreq>weekly</changefreq>
-        <priority>0.7</priority>
-    </url>
-    <url>
         <loc>https://www.theparkwaysband.com/about</loc>
         <changefreq>yearly</changefreq>
         <priority>0.5</priority>

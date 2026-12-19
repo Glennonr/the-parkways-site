@@ -71,7 +71,7 @@ export default function PosterRibbon() {
       curve(left - 4, loopY + 13, left + 5, loopY + 38, left + 1, loopY + 70);
       curve(left - 4, loopY + 137, left + 8, crossY - 81, left + 4, crossY + 4);
 
-      // Make a wide loop across the open space between photos and merch.
+      // Make a wide loop across the open space between sections.
       curve(left + 3, crossY + crossHeight * 0.75, width * 0.26, crossY + crossHeight * 0.75, width * 0.38, crossY + crossHeight * 0.52);
       curve(width * 0.41, crossY + crossHeight * 0.46, centerLoopX - centerReach * 0.38, centerLoopY + centerHeight * 0.35, centerLoopX, centerLoopY);
       curve(centerLoopX + centerReach * 0.7, centerLoopY - centerHeight * 0.58, centerLoopX + centerReach, centerLoopY - centerHeight, centerLoopX, centerLoopY - centerHeight);
