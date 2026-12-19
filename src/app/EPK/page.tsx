@@ -9,7 +9,7 @@ export default function PressKit() {
   return (
     <PosterPage title="Press kit">
       <PosterSection id="band" title="The Parkways">
-        <p className="poster-copy max-w-[60ch]">The Parkways are a South Jersey rock and roll cover band from Haddonfield, NJ. Our live set spans classic rock, pop-punk, indie, pop and dance hits, with familiar singalongs for bars, clubs, festivals and private events.</p>
+        <p className="poster-copy max-w-[60ch]">The Parkways are a South Jersey and Philly rock and roll cover band from Haddonfield, NJ. Our live set spans classic rock, pop-punk, indie, pop and dance hits, with familiar singalongs for bars, clubs, festivals and private events.</p>
         <Link href="/music#setlist" className="poster-button">See the setlist</Link>
       </PosterSection>
       <PosterSection id="contact" title="Booking and technical details">

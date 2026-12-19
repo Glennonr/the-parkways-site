@@ -1,0 +1,8 @@
+# Local artwork, recording sources, and previous-site media.
+/media/
+
+# Local secrets and generated test artifacts.
+.env*
+/playwright-report/
+/test-results/
+*.tsbuildinfo

@@ -8,7 +8,7 @@ const pages = [
   ["/gallery", "Photos"],
   ["/merch", "Merch"],
   ["/about", "About the band"],
-  ["/bookings", "Hire the road crew"],
+  ["/bookings", "Hire us"],
   ["/EPK", "Press kit"],
 ] as const;
 

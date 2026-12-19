@@ -13,7 +13,7 @@ export default async function Bookings() {
   const showForm = Boolean(getBookingMailConfig(process.env));
 
   return (
-    <PosterPage title="Hire the road crew" intro="Book The Parkways for a night of songs everyone knows. Tell us when and where you’re thinking.">
+    <PosterPage title="Hire us" intro="Book The Parkways for a night you won't forget. Tell us when and where you’re thinking.">
       <div className={`grid items-start gap-6 border-t border-[#263829]/35 py-6 md:gap-9 ${showForm ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]" : ""}`}>
         <section aria-label="Booking contact and press kit" className="poster-panel space-y-5 p-4 md:p-6">
           <div>
