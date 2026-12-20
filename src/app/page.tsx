@@ -83,7 +83,7 @@ export default async function Home() {
               const [title, artist] = song.split(" - ");
               return (
                 <li key={song} className="poster-copy flex flex-wrap justify-between gap-x-3 border-b border-[#263829]/20 py-3">
-                  <span>{title}</span><span className="text-[#445844]">{artist}</span>
+                  <span>{title}</span><span className="ml-auto text-right text-[#445844]">{artist}</span>
                 </li>
               );
             })}

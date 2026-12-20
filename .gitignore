@@ -43,3 +43,6 @@ next-env.d.ts
 # browser test output
 /playwright-report/
 /test-results/
+
+# Local band arrangement work.
+/arrangements/

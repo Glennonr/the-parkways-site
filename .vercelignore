@@ -1,5 +1,6 @@
 # Local artwork, recording sources, and previous-site media.
 /media/
+/arrangements/
 
 # Local secrets and generated test artifacts.
 .env*

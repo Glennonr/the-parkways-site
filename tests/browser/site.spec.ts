@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { coverSongCategories } from "../../src/common/data/coverSongs";
+import { socialLinks } from "../../src/common/data/band";
 
 const pages = [
   ["/", "The Parkways"],
@@ -32,9 +33,24 @@ for (const width of [1440, 390]) {
       expect(response?.status(), url).toBe(200);
       await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(width);
+      const footerBottom = await page.locator("footer").evaluate(footer => footer.getBoundingClientRect().bottom + window.scrollY);
+      expect(footerBottom, url).toBeCloseTo(await page.evaluate(() => document.documentElement.scrollHeight), 0);
     }
   });
 }
+
+test("social links are available in the footer", async ({ page }) => {
+  await page.goto("/about");
+  const socials = page.getByRole("navigation", { name: "Social media" });
+  for (const social of socialLinks) {
+    const link = socials.getByRole("link", { name: social.name });
+    await expect(link).toHaveAttribute("href", social.href);
+    await expect(link.locator("svg")).toBeVisible();
+    await expect(link).toHaveText("");
+  }
+  await expect(page.getByText("Band photo coming soon")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Meet the band" })).toBeVisible();
+});
 
 test("the cover-band homepage introduces the setlist", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
