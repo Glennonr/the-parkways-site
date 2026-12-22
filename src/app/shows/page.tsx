@@ -15,12 +15,12 @@ export default async function Shows() {
   return (
     <PosterPage title="Shows" construction="cones">
       {shows.length === 0 ? (
-        <div className="poster-panel grid items-center gap-5 px-5 py-7 md:grid-cols-[1.5fr_1fr] md:px-8">
+        <div className="grid items-center gap-6 border-b border-[#263829]/30 pb-8 md:grid-cols-[1fr_auto] md:py-8">
           <div>
             <h2 className="poster-title">New dates coming soon</h2>
             <p className="poster-copy mt-2 mb-0">Follow us on <a href={instagramUrl} target="_blank" rel="noreferrer" className="poster-link">Instagram</a> for show announcements.</p>
           </div>
-          <div className="border-t border-[#263829]/30 pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+          <div className="border-t border-[#263829]/30 pt-4 md:border-l md:border-t-0 md:pl-10 md:pt-0">
             <p className="poster-copy mb-3">Want us at your venue?</p>
             <Link href="/bookings" className="poster-button poster-button-yellow">Book the band</Link>
           </div>

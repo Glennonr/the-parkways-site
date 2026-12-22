@@ -444,181 +444,158 @@ body {
   padding-block: clamp(1.9rem, 5vw, 4.3rem) clamp(1.3rem, 3vw, 2rem);
 }
 
-/* A short bend in the same two-color road as the homepage ribbon. */
-.poster-masthead::before,
-.poster-masthead::after {
+/* Use the same pavement and lane markings as the home ribbon. */
+.poster-masthead:not([data-construction])::after {
   content: "";
-  position: absolute;
-  pointer-events: none;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.4rem;
-  border-bottom: 4px solid #83c869;
-  border-right: 4px solid #83c869;
-  border-bottom-right-radius: 1.4rem;
+  display: block;
+  margin-top: 1.2rem;
+  height: 8px;
+  background: linear-gradient(#83c869 50%, #f4d33e 50%);
 }
 
-.poster-masthead::after {
-  bottom: 5px;
-  right: 5px;
-  height: calc(1.4rem - 5px);
-  border-color: #f4d33e;
-  border-bottom-right-radius: calc(1.4rem - 5px);
+.poster-masthead:not([data-construction]) {
+  padding-bottom: 0;
 }
 
-/* Each public interior page uses one construction detail in its heading. */
-.poster-masthead-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(0.45rem, 2vw, 1.5rem);
-}
-
-.poster-masthead-heading h1 {
-  min-width: 0;
-}
-
-.poster-masthead[data-construction="barricade"]::before {
-  height: clamp(0.65rem, 1.5vw, 1rem);
-  border: 1px solid var(--poster-rule);
-  border-radius: 0;
-  background: repeating-linear-gradient(45deg, var(--construction-orange) 0 20px, #fff9eb 20px 40px);
-}
-
-.poster-masthead[data-construction="barricade"]::after,
-.poster-masthead[data-construction="cones"]::after {
-  content: none;
-}
-
-.poster-masthead[data-construction="cones"] {
-  padding-bottom: 0.45rem;
-}
-
-.poster-masthead[data-construction="cones"]::before {
-  height: 0;
-  border: 0;
+.poster-masthead[data-construction="detour"] {
   border-bottom: 1px solid var(--poster-rule);
-  border-radius: 0;
 }
 
-.construction-cones {
-  display: flex;
-  flex: none;
-  align-items: flex-end;
-  gap: clamp(0.25rem, 0.8vw, 0.65rem);
-  align-self: flex-end;
-}
-
-.construction-cone {
-  position: relative;
-  width: clamp(2.4rem, 5.5vw, 4.6rem);
-  aspect-ratio: 0.84;
-}
-
-.construction-cone-small {
-  width: clamp(1.6rem, 3.8vw, 3.2rem);
-}
-
-.construction-cone::before {
-  content: "";
-  position: absolute;
-  inset: 0 9% 8%;
-  background: #a93f11;
-  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
-}
-
-.construction-cone-face {
-  position: absolute;
-  inset: 1px calc(9% + 0.75px) calc(8% + 0.5px);
-  background: linear-gradient(to bottom, var(--construction-orange) 0 30%, #fff9eb 30% 43%, var(--construction-orange) 43% 57%, #fff9eb 57% 71%, var(--construction-orange) 71%);
-  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
-}
-
-.construction-cone::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 10%;
-  border: 1px solid #a93f11;
-  border-radius: 2px;
-  background: var(--construction-orange);
-}
-
-.construction-work-zone {
-  position: relative;
-  isolation: isolate;
+.poster-masthead[data-construction="detour"] .poster-masthead-heading {
   display: grid;
-  place-items: center;
-  flex: none;
-  width: clamp(3.6rem, 9vw, 6.2rem);
-  aspect-ratio: 1;
-  container-type: inline-size;
-  color: var(--construction-ink);
-  text-align: center;
-}
-
-.construction-work-zone::before {
-  content: "";
-  position: absolute;
-  inset: 15%;
-  z-index: -1;
-  transform: rotate(45deg);
-  border: 2px solid var(--construction-orange);
-  border-radius: 4%;
-  background: var(--construction-orange);
-  box-shadow: inset 0 0 0 2px var(--construction-ink);
-}
-
-.construction-work-zone .roadwork-sign-bolt {
-  min-width: 2px;
-  border-width: 0.5px;
-}
-
-.construction-work-zone-label {
-  font-size: 22cqw;
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: 0;
+  grid-template-columns: auto 1fr;
+  column-gap: clamp(1rem, 4vw, 3.5rem);
+  align-items: center;
 }
 
 .construction-detour {
+  position: relative;
+  grid-row: span 2;
   display: grid;
-  flex: none;
   justify-items: center;
-  gap: 0.3rem;
-  width: clamp(4.6rem, 11vw, 8rem);
-  padding: clamp(0.35rem, 1vw, 0.65rem);
-  border: 2px solid var(--construction-orange);
-  border-radius: 3px;
+  align-content: center;
+  width: clamp(6rem, 21vw, 15rem);
+  aspect-ratio: 1.68;
+  container-type: inline-size;
+  border: clamp(2px, .32vw, 5px) solid var(--construction-orange);
+  border-radius: clamp(5px, .8vw, 12px);
   background: var(--construction-orange);
-  box-shadow: inset 0 0 0 2px var(--construction-ink);
+  box-shadow: inset 0 0 0 clamp(2px, .34vw, 5px) var(--construction-ink);
   color: var(--construction-ink);
-  font-size: clamp(1rem, 2.3vw, 1.85rem);
+}
+
+.construction-detour > span:last-child {
+  font-size: 26cqw;
   font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: 0;
+  line-height: 1;
+  letter-spacing: .025em;
 }
 
 .construction-detour::after {
   content: "";
-  width: 75%;
-  height: clamp(0.65rem, 1.6vw, 1.25rem);
-  background: var(--construction-ink);
-  clip-path: polygon(0 34%, 74% 34%, 74% 0, 100% 50%, 74% 100%, 74% 66%, 0 66%);
+  width: 70%;
+  aspect-ratio: 4;
+  margin-top: 2%;
+  background: currentColor;
+  clip-path: polygon(0 31%, 72% 31%, 72% 0, 100% 50%, 72% 100%, 72% 69%, 0 69%);
 }
 
-.poster-masthead[data-construction="centerline"]::before,
-.poster-masthead[data-construction="centerline"]::after {
-  height: 4px;
-  right: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--parkways-yellow);
+.poster-masthead .roadwork-sign-bolt {
+  top: 50%;
+  width: clamp(4px, 3cqw, 9px);
+}
+
+.poster-masthead .bolt-left { left: 7%; }
+.poster-masthead .bolt-right { left: 93%; }
+
+@media (max-width: 600px) {
+  .construction-detour {
+    width: 32vw;
+    grid-row: auto;
+  }
+
+  .poster-masthead-heading p {
+    grid-column: 1 / -1;
+  }
+}
+
+.poster-masthead[data-construction="barricade"] {
+  padding-bottom: 0;
+}
+
+.construction-barricade {
+  --stripe: clamp(1.15rem, 2.9vw, 2.4rem);
+  position: relative;
+  display: flex;
+  container-type: inline-size;
+  margin-top: clamp(1rem, 2.5vw, 1.75rem);
+  height: clamp(1.25rem, 3vw, 2.1rem);
+  border: 1px solid var(--construction-ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.construction-barricade::before,
+.construction-barricade::after {
+  content: "";
+  flex: 1;
+  background: repeating-linear-gradient(135deg, var(--construction-orange) 0 var(--stripe), #fff9eb var(--stripe) calc(2 * var(--stripe)));
+
+}
+
+.construction-barricade::after {
+  transform: scaleX(-1);
+}
+
+.construction-barricade .roadwork-sign-bolt {
+  z-index: 1;
+  width: clamp(6px, .8vw, 10px);
+}
+
+.poster-masthead:is([data-construction="cones"], [data-construction="centerline"])::after {
+  content: "";
+  display: block;
+  height: clamp(16px, 2vw, 26px);
+  background: repeating-linear-gradient(to right, var(--poster-paper) 0 24px, transparent 24px 46px) center / 100% 2px no-repeat #364538;
 }
 
 .poster-masthead[data-construction="centerline"]::after {
-  background: repeating-linear-gradient(to right, var(--parkways-yellow) 0 34px, transparent 34px 51px);
+  margin-top: clamp(1.2rem, 3vw, 2rem);
+  background: repeating-linear-gradient(to right, var(--parkways-yellow) 0 32px, transparent 32px 52px) center calc(50% - 2px) / 100% 2px no-repeat,
+    linear-gradient(var(--parkways-yellow), var(--parkways-yellow)) center calc(50% + 2px) / 100% 2px no-repeat #364538;
+}
+
+.poster-masthead:is([data-construction="cones"], [data-construction="centerline"], [data-construction="crew"]) {
+  padding-bottom: 0;
+}
+
+[data-construction="cones"] .poster-masthead-heading {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+[data-construction="cones"] h1 {
+  padding-bottom: clamp(.75rem, 2vw, 1.5rem);
+}
+
+.construction-cones {
+  width: clamp(6rem, 20vw, 15rem);
+  margin-inline: auto 4%;
+  display: flex;
+  align-items: flex-end;
+  transform: translateY(6%);
+}
+
+.construction-cones svg:first-child {
+  width: 48%;
+  margin-right: -11%;
+  margin-bottom: 3%;
+}
+
+.construction-cones svg:last-child {
+  width: 63%;
+  position: relative;
 }
 
 .poster-masthead + .poster-section {
@@ -626,13 +603,51 @@ body {
   padding-top: 0;
 }
 
+/* Keep the heading visible when following a setlist link from another page. */
+#setlist {
+  scroll-margin-top: clamp(240px, 29vw, 360px);
+}
+
 .setlist-category {
-  padding: 0.42rem 0.65rem;
-  border-block: 1px solid var(--poster-rule);
-  background: var(--poster-green-paper);
-  font-size: 1.35rem;
+  padding: .55rem .85rem;
+  background: #29533c;
+  color: #fff9eb;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 3px #29533c, inset 0 0 0 4px #fff9eb;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: .015em;
+}
+
+#home-music li span:first-child,
+#setlist li span:first-child {
+  font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+  .poster-page .poster-copy, .home-poster .poster-copy {
+    font-size: .95rem;
+  }
+}
+
+.member-photos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.member-photos > div {
+  width: calc((100% - 4rem) / 5);
+  background: linear-gradient(#83c869 50%, #f4d33e 50%) bottom / 100% 8px no-repeat #e8e3d2;
+}
+
+@media (max-width: 900px) {
+  .member-photos > div { width: calc((100% - 2rem) / 3); }
+}
+
+@media (max-width: 560px) {
+  .member-photos > div { width: calc((100% - 1rem) / 2); }
 }
 
 .band-photo-placeholder {
@@ -647,7 +662,7 @@ body {
   text-align: center;
 }
 
-.band-bio {
+.poster-page .band-bio {
   font-size: 1rem;
 }
 
@@ -669,12 +684,18 @@ body {
 .booking-questions summary {
   padding-block: 0.75rem;
   cursor: pointer;
-  font-size: 1.15rem;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
   line-height: 1.3;
 }
 
+.booking-questions summary::marker {
+  color: #476347;
+  font-size: .72em;
+}
+
 .booking-questions details[open] summary {
-  color: var(--poster-ink);
+  text-decoration: underline var(--parkways-yellow) 3px;
+  text-underline-offset: .22em;
 }
 
 .booking-questions p {
@@ -803,5 +824,28 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .rotating-tagline-line[data-active="true"] {
     transition: none;
+  }
+}
+
+.roadwork-sign.crew-sign {
+  position: absolute;
+  width: 31%;
+  top: -10%;
+  right: -3%;
+  transform: rotate(7deg);
+  pointer-events: none;
+}
+
+.crew-sign::before {
+  border-width: clamp(2px, 1.6cqw, 4px);
+  box-shadow: inset 0 0 0 clamp(2px, 1.8cqw, 4px) var(--sign-ink);
+}
+
+.crew-sign p { font-size: 19cqw; }
+.crew-sign .roadwork-sign-bolt { min-width: 4px; }
+
+@media (max-width: 560px) {
+  [data-construction="crew"] {
+    margin-bottom: 2.1rem;
   }
 }
